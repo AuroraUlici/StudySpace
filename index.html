@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudySpace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body { 
+            font-family: 'Inter', sans-serif; 
+        }
+        /* Focus visivo migliorato per la navigazione da tastiera */
+        *:focus {
+            outline: 4px solid #4f46e5 !important;
+            outline-offset: 2px !important;
+        }
+        /* Classe per saltare direttamente al contenuto */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #4f46e5;
+            color: white;
+            padding: 8px;
+            z-index: 100;
+            transition: top 0.2s;
+        }
+        .skip-link:focus {
+            top: 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen text-gray-900 flex flex-col justify-between">
+
+    <a href="#main-content" class="skip-link">Salta direttamente al contenuto principale</a>
+
+    <header class="bg-indigo-900 text-white py-6 shadow-md" role="banner">
+        <div class="max-w-4xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">StudySpace</h1>
+                <p class="text-indigo-200 text-sm mt-1">Spazio personale per lo studio concentrato e in autonomia</p>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="max-w-4xl w-full mx-auto px-4 py-8 flex-grow" role="main">
+        
+        <section class="mb-8 bg-white p-6 rounded-xl border border-gray-200 shadow-sm" aria-labelledby="intro-heading">
+            <h2 id="intro-heading" class="text-xl font-bold text-indigo-950 mb-2">Benvenuta nel tuo spazio di studio!</h2>
+            <p class="text-gray-700 leading-relaxed">
+                In questa pagina puoi gestire il rumore marrone in sottofondo per eliminare i pensieri intrusivi, impostare i tuoi intervalli personalizzati di studio e pausa con segnali acustici automatici, e accedere a Flashka per ripassare.
+            </p>
+        </section>
+
+        <!-- Griglia delle funzionalità principali -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+            
+            <section class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex flex-col justify-between" aria-labelledby="brown-heading">
+                <div>
+                    <h2 id="brown-heading" class="text-xl font-bold text-indigo-950 mb-2 flex items-center gap-2">
+                        <span>🟫 Rumore Marrone</span>
+                    </h2>
+                    <p class="text-gray-600 text-sm mb-4">
+                        Un fruscio cupo e profondo per isolare i pensieri intrusivi e mascherare i rumori di sottofondo mentre utilizzi altri programmi.
+                    </p>
+                </div>
+                
+                <div class="space-y-4">
+                    <div id="brown-status" class="sr-only" aria-live="polite">Rumore marrone disattivato.</div>
+                    
+                    <div class="flex flex-wrap gap-3">
+                        <button id="btn-start-brown" onclick="toggleBrownNoise(true)" class="bg-emerald-700 text-white font-bold py-3 px-5 rounded-lg hover:bg-emerald-800 transition focus:ring-4 focus:ring-indigo-500 flex-1 min-w-[140px]" aria-label="Avvia il rumore marrone">
+                            Attiva Rumore Marrone
+                        </button>
+                        <button id="btn-stop-brown" onclick="toggleBrownNoise(false)" class="bg-gray-200 text-gray-800 font-bold py-3 px-5 rounded-lg hover:bg-gray-300 transition focus:ring-4 focus:ring-indigo-500 flex-1 min-w-[140px]" aria-label="Spegni il rumore marrone" disabled>
+                            Spegni
+                        </button>
+                    </div>
+
+                    <div class="pt-2">
+                        <label for="brown-volume" class="block text-sm font-semibold text-gray-700 mb-1">Volume rumore marrone:</label>
+                        <input id="brown-volume" type="range" min="0" max="1" step="0.1" value="0.5" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" oninput="changeVolume(this.value)" aria-label="Regola il volume del rumore marrone">
+                    </div>
+                </div>
+            </section>
+
+            <section class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex flex-col justify-between" aria-labelledby="timer-heading">
+                <div>
+                    <h2 id="timer-heading" class="text-xl font-bold text-indigo-950 mb-2">
+                        <span>⏱️ Timer di Studio e Pausa</span>
+                    </h2>
+                    <p class="text-gray-600 text-sm mb-4">
+                        Imposta i tuoi intervalli. Il timer salva lo stato sul computer: se chiudi la finestra, si riallinea da solo al riavvio.
+                    </p>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4 bg-indigo-50 p-3 rounded-lg border border-indigo-100">
+                        <div>
+                            <label for="input-study-time" class="block text-xs font-bold text-indigo-950 mb-1">Studio (minuti):</label>
+                            <input id="input-study-time" type="number" min="1" max="180" value="25" class="w-full p-2 rounded border border-gray-300 font-semibold focus:outline-none text-center" onchange="handleInputChange()">
+                        </div>
+                        <div>
+                            <label for="input-break-time" class="block text-xs font-bold text-indigo-950 mb-1">Pausa (minuti):</label>
+                            <input id="input-break-time" type="number" min="1" max="60" value="5" class="w-full p-2 rounded border border-gray-300 font-semibold focus:outline-none text-center" onchange="handleInputChange()">
+                        </div>
+                    </div>
+
+                    <div class="text-center bg-gray-50 py-3 rounded-lg border border-gray-200">
+                        <span id="timer-state-label" class="block text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Pronto per lo studio</span>
+                        
+                        <!-- Riquadro focalizzabile per la lettura lineare fluida di JAWS -->
+                        <p tabindex="0" class="text-indigo-950 font-semibold text-lg focus:ring-4 focus:ring-indigo-500 outline-none rounded p-1 inline-block">
+                            Tempo rimanente: 
+                            <span class="text-3xl font-black text-indigo-900 tracking-wider inline-block ml-1" id="timer-display" aria-hidden="true">25:00</span>
+                            <!-- Testo apposito nascosto visivamente ma letto perfettamente da JAWS -->
+                            <span id="timer-display-sr" class="sr-only">25 minuti</span>
+                        </p>
+                        
+                        <div id="timer-announcer" class="sr-only" aria-live="assertive">Timer pronto a 25 minuti.</div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button id="btn-timer-start" onclick="startTimer()" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 transition flex-1 min-w-[90px]" aria-label="Avvia il timer">Avvia</button>
+                        <button id="btn-timer-pause" onclick="pauseTimer()" class="bg-amber-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-amber-700 transition flex-1 min-w-[90px]" aria-label="Metti in pausa">Pausa</button>
+                        <button id="btn-timer-reset" onclick="resetTimer()" class="bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 transition flex-1 min-w-[90px]" aria-label="Ripristina il timer">Ripristina</button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <section class="bg-indigo-50 p-6 rounded-xl border border-indigo-200 shadow-sm" aria-labelledby="tools-heading">
+            <h2 id="tools-heading" class="text-xl font-bold text-indigo-950 mb-3">🛠️ Strumento Consigliato</h2>
+            
+            <div class="bg-white p-5 rounded-lg border border-indigo-100 shadow-xs">
+                <p class="text-gray-700 leading-relaxed mb-4">
+                    Per creare flashcard e quiz:
+                </p>
+                <a href="https://flashka.ai" target="_blank" rel="noopener noreferrer" class="inline-block bg-indigo-700 text-white font-bold text-sm py-2 px-5 rounded-lg hover:bg-indigo-800 transition shadow-sm" aria-label="Visita Flashka per creare flashcard e quiz. Si aprirà in una nuova scheda.">
+                    Apri Flashka (Nuova scheda) &rarr;
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-indigo-950 text-indigo-200 py-6 mt-12 text-center text-sm border-t border-indigo-900" role="contentinfo">
+        <div class="max-w-4xl mx-auto px-4">
+            <p>&copy; 2026 - StudySpace.</p>
+            <p class="mt-1 text-xs text-indigo-400">Progettato per l'uso individuale, privo di distrazioni e ottimizzato per lettori di schermo.</p>
+        </div>
+    </footer>
+
+    <script>
+        let audioCtx = null;
+        let brownSource = null;
+        let gainNode = null;
+        let isBrownPlaying = false;
+
+        function toggleBrownNoise(play) {
+            const statusAnnouncer = document.getElementById('brown-status');
+            const btnStart = document.getElementById('btn-start-brown');
+            const btnStop = document.getElementById('btn-stop-brown');
+
+            if (play) {
+                try {
+                    if (!audioCtx) {
+                        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    }
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+
+                    // Generazione matematica del Rumore Marrone (Brown Noise)
+                    const bufferSize = 2 * audioCtx.sampleRate;
+                    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const output = noiseBuffer.getChannelData(0);
+                    let lastOut = 0.0;
+                    
+                    for (let i = 0; i < bufferSize; i++) {
+                        const white = Math.random() * 2 - 1;
+                        // Il rumore marrone accumula i valori precedenti mitigandoli (integrazione della derivata)
+                        output[i] = (lastOut + (0.02 * white)) / 1.02;
+                        lastOut = output[i];
+                        output[i] *= 3.5; // Compensa la naturale perdita di volume del filtro cumulativo
+                    }
+
+                    brownSource = audioCtx.createBufferSource();
+                    brownSource.buffer = noiseBuffer;
+                    brownSource.loop = true;
+
+                    gainNode = audioCtx.createGain();
+                    const sliderVal = document.getElementById('brown-volume').value;
+                    gainNode.gain.value = parseFloat(sliderVal) * 0.5;
+
+                    brownSource.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+
+                    brownSource.start();
+                    isBrownPlaying = true;
+                    
+                    statusAnnouncer.textContent = "Rumore marrone attivato. Volume impostato al " + Math.round(sliderVal * 100) + " percento.";
+                    btnStart.disabled = true;
+                    btnStop.disabled = false;
+                    btnStop.focus();
+                } catch (e) {
+                    statusAnnouncer.textContent = "Impossibile attivare l'audio sul tuo browser attuale.";
+                    console.error(e);
+                }
+            } else {
+                if (brownSource) {
+                    brownSource.stop();
+                    brownSource.disconnect();
+                    brownSource = null;
+                }
+                isBrownPlaying = false;
+                statusAnnouncer.textContent = "Rumore marrone spento.";
+                btnStart.disabled = false;
+                btnStop.disabled = true;
+                btnStart.focus();
+            }
+        }
+
+        function changeVolume(value) {
+            if (gainNode && audioCtx) {
+                gainNode.gain.setValueAtTime(parseFloat(value) * 0.5, audioCtx.currentTime);
+                document.getElementById('brown-status').textContent = "Volume rumore marrone impostato a " + Math.round(value * 100) + " percento.";
+            }
+        }
+
+        const workerCode = `
+            let timer = null;
+            self.onmessage = function(e) {
+                if (e.data === 'start') {
+                    if (timer) clearInterval(timer);
+                    timer = setInterval(() => {
+                        self.postMessage('tick');
+                    }, 1000);
+                } else if (e.data === 'stop') {
+                    if (timer) {
+                        clearInterval(timer);
+                        timer = null;
+                    }
+                }
+            };
+        `;
+        const blob = new Blob([workerCode], {type: 'application/javascript'});
+        const timerWorker = new Worker(URL.createObjectURL(blob));
+
+        let timerState = 'idle'; // 'idle', 'studying', 'break', 'paused'
+        let currentMode = 'study'; // 'study', 'break'
+        let endTimeStamp = 0; // Orario reale di conclusione del ciclo
+        let pausedTimeLeft = 0; // Millisecondi rimasti salvati se in pausa
+
+        function loadTimerState() {
+            const savedState = localStorage.getItem('hub_timer_state');
+            const savedMode = localStorage.getItem('hub_timer_mode');
+            const savedEndTime = localStorage.getItem('hub_timer_endtime');
+            const savedPausedLeft = localStorage.getItem('hub_timer_pausedleft');
+            const savedStudyMin = localStorage.getItem('hub_timer_studymin');
+            const savedBreakMin = localStorage.getItem('hub_timer_breakmin');
+
+            if (savedStudyMin) document.getElementById('input-study-time').value = savedStudyMin;
+            if (savedBreakMin) document.getElementById('input-break-time').value = savedBreakMin;
+
+            if (savedState) {
+                timerState = savedState;
+                currentMode = savedMode || 'study';
+                endTimeStamp = parseInt(savedEndTime) || 0;
+                pausedTimeLeft = parseInt(savedPausedLeft) || 0;
+
+                if (timerState === 'studying' || timerState === 'break') {
+                    const now = Date.now();
+                    if (now < endTimeStamp) {
+                        resumeTimerLoop();
+                    } else {
+                        handleExpiredTimerOffline(now);
+                    }
+                } else {
+                    updateTimerDisplayFromSeconds(Math.round(pausedTimeLeft / 1000));
+                }
+            } else {
+                resetTimer();
+            }
+        }
+
+        function saveTimerState() {
+            localStorage.setItem('hub_timer_state', timerState);
+            localStorage.setItem('hub_timer_mode', currentMode);
+            localStorage.setItem('hub_timer_endtime', endTimeStamp.toString());
+            localStorage.setItem('hub_timer_pausedleft', pausedTimeLeft.toString());
+            localStorage.setItem('hub_timer_studymin', document.getElementById('input-study-time').value);
+            localStorage.setItem('hub_timer_breakmin', document.getElementById('input-break-time').value);
+        }
+
+        function handleInputChange() {
+            if (timerState === 'idle') {
+                resetTimer();
+            } else {
+                saveTimerState();
+            }
+        }
+
+        function handleExpiredTimerOffline(now) {
+            const times = getMinutesInput();
+            if (currentMode === 'study') {
+                const elapsedSinceEnd = now - endTimeStamp;
+                const breakDurationMs = times.breakMin * 60 * 1000;
+
+                if (elapsedSinceEnd < breakDurationMs) {
+                    currentMode = 'break';
+                    timerState = 'break';
+                    endTimeStamp = now + (breakDurationMs - elapsedSinceEnd);
+                    resumeTimerLoop();
+                    announceText(`Bentornata. Lo studio si è concluso offline. Ora sei in pausa.`);
+                } else {
+                    timerState = 'idle';
+                    currentMode = 'study';
+                    pausedTimeLeft = times.studyMin * 60 * 1000;
+                    updateTimerDisplayFromSeconds(times.studyMin * 60);
+                    announceText("Bentornata. I cicli di studio e pausa si sono conclusi mentre eri via.");
+                    saveTimerState();
+                }
+            } else {
+                timerState = 'idle';
+                currentMode = 'study';
+                pausedTimeLeft = times.studyMin * 60 * 1000;
+                updateTimerDisplayFromSeconds(times.studyMin * 60);
+                announceText("Pausa completata offline! Premi Avvia per un nuovo ciclo.");
+                saveTimerState();
+            }
+        }
+
+        function getMinutesInput() {
+            const studyMin = parseInt(document.getElementById('input-study-time').value) || 25;
+            const breakMin = parseInt(document.getElementById('input-break-time').value) || 5;
+            return { studyMin, breakMin };
+        }
+
+        function getSpokenTimeString(totalSeconds) {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            let timeString = "";
+            if (minutes > 0) {
+                timeString += `${minutes} minut${minutes === 1 ? 'o' : 'i'}`;
+            }
+            if (seconds > 0) {
+                if (minutes > 0) timeString += " e ";
+                timeString += `${seconds} second${seconds === 1 ? 'o' : 'i'}`;
+            }
+            if (minutes === 0 && seconds === 0) {
+                timeString = "zero minuti";
+            }
+            return timeString;
+        }
+
+        function updateTimerDisplayFromSeconds(totalSeconds) {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            const displayStr = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Aggiorna display visivo nascosto a JAWS
+            document.getElementById('timer-display').textContent = displayStr;
+            
+            // Aggiorna testo parlato per JAWS letto solo al passaggio del focus
+            const spokenTime = getSpokenTimeString(totalSeconds);
+            document.getElementById('timer-display-sr').textContent = spokenTime;
+            
+            const stateLabel = document.getElementById('timer-state-label');
+            if (timerState === 'studying') {
+                stateLabel.textContent = "🔴 Fase di Studio Attiva";
+                stateLabel.className = "block text-xs font-bold uppercase tracking-wider text-red-600 mb-1";
+            } else if (timerState === 'break') {
+                stateLabel.textContent = "🟢 Fase di Pausa Attiva";
+                stateLabel.className = "block text-xs font-bold uppercase tracking-wider text-emerald-600 mb-1";
+            } else if (timerState === 'paused') {
+                stateLabel.textContent = "🟡 In pausa";
+                stateLabel.className = "block text-xs font-bold uppercase tracking-wider text-amber-600 mb-1";
+            } else {
+                stateLabel.textContent = "Pronto per lo studio";
+                stateLabel.className = "block text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1";
+            }
+        }
+
+        function resumeTimerLoop() {
+            timerWorker.postMessage('start');
+
+            timerWorker.onmessage = function(e) {
+                if (e.data === 'tick') {
+                    const timeLeftMs = endTimeStamp - Date.now();
+
+                    if (timeLeftMs > 0) {
+                        const secondsLeft = Math.round(timeLeftMs / 1000);
+                        updateTimerDisplayFromSeconds(secondsLeft);
+                    } else {
+                        timerWorker.postMessage('stop');
+                        const times = getMinutesInput();
+
+                        if (currentMode === 'study') {
+                            playAlarmBeep('startBreak');
+                            timerState = 'break';
+                            currentMode = 'break';
+                            endTimeStamp = Date.now() + (times.breakMin * 60 * 1000);
+                            
+                            announceText(`Tempo di studio scaduto! Inizia ora la pausa di ${times.breakMin} minuti.`);
+                            saveTimerState();
+                            resumeTimerLoop();
+                        } else if (currentMode === 'break') {
+                            playAlarmBeep('endBreak');
+                            timerState = 'idle';
+                            currentMode = 'study';
+                            pausedTimeLeft = times.studyMin * 60 * 1000;
+                            
+                            updateTimerDisplayFromSeconds(times.studyMin * 60);
+                            announceText("Pausa completata! Il timer si è fermato. Premi Ripristina per ricominciare.");
+                            saveTimerState();
+                        }
+                    }
+                }
+            };
+        }
+
+        function startTimer() {
+            const times = getMinutesInput();
+
+            if (timerState === 'idle') {
+                timerState = 'studying';
+                currentMode = 'study';
+                endTimeStamp = Date.now() + (times.studyMin * 60 * 1000);
+                playAlarmBeep('startStudy');
+                announceText(`Studio avviato per ${times.studyMin} minuti.`);
+            } else if (timerState === 'paused') {
+                timerState = currentMode === 'study' ? 'studying' : 'break';
+                endTimeStamp = Date.now() + pausedTimeLeft;
+                announceText("Timer ripreso.");
+            }
+
+            saveTimerState();
+            updateTimerDisplayFromSeconds(Math.round((endTimeStamp - Date.now()) / 1000));
+            resumeTimerLoop();
+        }
+
+        function pauseTimer() {
+            timerWorker.postMessage('stop');
+            pausedTimeLeft = endTimeStamp - Date.now();
+            timerState = 'paused';
+            saveTimerState();
+            updateTimerDisplayFromSeconds(Math.round(pausedTimeLeft / 1000));
+            announceText("Timer messo in pausa.");
+        }
+
+        function resetTimer() {
+            timerWorker.postMessage('stop');
+            timerState = 'idle';
+            currentMode = 'study';
+            const times = getMinutesInput();
+            pausedTimeLeft = times.studyMin * 60 * 1000;
+            endTimeStamp = 0;
+            saveTimerState();
+            updateTimerDisplayFromSeconds(times.studyMin * 60);
+            announceText(`Timer ripristinato. Pronto con ${times.studyMin} minuti di studio e ${times.breakMin} di pausa.`);
+        }
+
+        function announceText(text) {
+            document.getElementById('timer-announcer').textContent = text;
+        }
+
+        function playAlarmBeep(type) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                // Audio Ducking: Abbassa temporaneamente il rumore marrone per sentire i bip
+                let originalVolume = 0.5;
+                if (gainNode && isBrownPlaying) {
+                    originalVolume = gainNode.gain.value;
+                    gainNode.gain.setValueAtTime(originalVolume, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(originalVolume * 0.15, audioCtx.currentTime + 0.1);
+                }
+
+                const playSingleTone = (freq, duration, delay) => {
+                    const osc = audioCtx.createOscillator();
+                    const beepGain = audioCtx.createGain();
+                    
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                    
+                    osc.connect(beepGain);
+                    beepGain.connect(audioCtx.destination);
+                    
+                    beepGain.gain.setValueAtTime(0, audioCtx.currentTime + delay);
+                    beepGain.gain.linearRampToValueAtTime(0.4, audioCtx.currentTime + delay + 0.05);
+                    beepGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + delay + duration);
+                    
+                    osc.start(audioCtx.currentTime + delay);
+                    osc.stop(audioCtx.currentTime + delay + duration);
+                };
+
+                let totalDuration = 0;
+
+                if (type === 'startStudy') {
+                    playSingleTone(580, 0.3, 0);
+                    totalDuration = 0.4;
+                } else if (type === 'startBreak') {
+                    playSingleTone(880, 0.15, 0);
+                    playSingleTone(880, 0.15, 0.25);
+                    playSingleTone(880, 0.3, 0.5);
+                    totalDuration = 0.9;
+                } else if (type === 'endBreak') {
+                    playSingleTone(340, 0.5, 0);
+                    playSingleTone(340, 0.5, 0.7);
+                    totalDuration = 1.3;
+                }
+
+                // Ripristina gradualmente il volume originale del rumore marrone
+                if (gainNode && isBrownPlaying) {
+                    setTimeout(() => {
+                        if (gainNode) {
+                            gainNode.gain.setValueAtTime(gainNode.gain.value, audioCtx.currentTime);
+                            gainNode.gain.exponentialRampToValueAtTime(originalVolume, audioCtx.currentTime + 0.3);
+                        }
+                    }, totalDuration * 1000);
+                }
+            } catch (e) {
+                console.error("Impossibile emettere l'avviso acustico", e);
+            }
+        }
+
+        window.onload = function() {
+            loadTimerState();
+        };
+    </script>
+</body>
+</html>
